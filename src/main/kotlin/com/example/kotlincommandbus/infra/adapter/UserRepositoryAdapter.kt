@@ -22,4 +22,8 @@ class UserRepositoryAdapter: UserPort {
     override fun findById(id: UUID): User? {
         return userStore.find { it.id == id }
     }
+
+    override fun deleteById(id: UUID): Boolean {
+        return userStore.removeIf { it.id == id }
+    }
 }

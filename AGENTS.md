@@ -10,10 +10,12 @@ reflection-based `Registry` (`src/main/kotlin/com/example/kotlincommandbus/confi
 - `POST /api/user`: save a user (command `SaveUserCommand`, `application/saveuser`)
 - `GET /api/user/{id}`: get a user by id, 404 if unknown, 400 if not a UUID
   (query `GetUserByIdQuery`, `application/getuser`)
+- `DELETE /api/user/{id}`: delete a user, 204 on success, 404 if unknown, 400 if not a UUID
+  (command `DeleteUserCommand`, `application/deleteuser`)
 - `GET /api/user`: list all users (query `ListUsersQuery`, `application/listusers`)
 - `GET /api/health`: health check, always `{"status":"UP"}` while the app runs (query `HealthCheckQuery`, `application/healthcheck`)
 
-Writes are commands in `application/saveuser`; reads are queries in
+Writes are commands in `application/saveuser` and `application/deleteuser`; reads are queries in
 `application/getuser` and `application/listusers`. `UserController` dispatches
 all of them through `LoggingBus` and never calls a handler or `UserPort`
 directly. `HealthController` likewise sends `HealthCheckQuery` only through

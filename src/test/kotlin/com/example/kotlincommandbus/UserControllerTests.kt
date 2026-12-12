@@ -7,6 +7,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -65,5 +66,23 @@ class UserControllerTests {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$").isArray)
             .andExpect(jsonPath("$[?(@.id == '$id')].fullName").value("AlanTuring"))
+    }
+
+    @Test
+    fun `deleted user is gone`() {
+        val id = createUser("Grace", "Hopper", 85)
+
+        mockMvc.perform(delete("/api/user/$id")).andExpect(status().isNoContent)
+        mockMvc.perform(get("/api/user/$id")).andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `deleting unknown id returns 404`() {
+        mockMvc.perform(delete("/api/user/${UUID.randomUUID()}")).andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `deleting malformed id returns 400`() {
+        mockMvc.perform(delete("/api/user/not-a-uuid")).andExpect(status().isBadRequest)
     }
 }
